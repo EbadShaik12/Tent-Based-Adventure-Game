@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Adventure Game</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+        }
+
+        #story-text {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+
+        .chapter-btn {
+            display: block;
+            width: 200px;
+            margin: 10px auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HOME SCREEN: List of Chapters -->
+    <div id="home-screen">
+        <h1>Select a Chapter</h1>
+        <div id="chapter-list"></div>
+    </div>
+
+    <!-- GAME SCREEN: The Story -->
+    <div id="game-screen" class="hidden">
+        <h2 id="chapter-title"></h2>
+        <p id="story-text"></p>
+
+        <div id="controls">
+            <button onclick="leaveGame()" style="background-color: #ffcccc;">Leave</button>
+            <button onclick="nextLine()" style="background-color: #ccffcc;">Enter (Next)</button>
+        </div>
+
+        <div id="end-message" class="hidden">
+            <h3>The End.</h3>
+            <button onclick="leaveGame()">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStory = [];
+        let currentIndex = 0;
+
+        // Load chapters on start
+        fetch('/api/stories')
+            .then(res => res.json())
+            .then(stories => {
+                const list = document.getElementById('chapter-list');
+                stories.forEach(story => {
+                    const btn = document.createElement('button');
+                    btn.className = 'chapter-btn';
+                    btn.innerText = story.title;
+                    btn.onclick = () => startStory(story);
+                    list.appendChild(btn);
+                });
+            });
+
+        function startStory(story) {
+            currentStory = story.lines;
+            currentIndex = 0;
+
+            // Update UI
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('controls').classList.remove('hidden');
+            document.getElementById('end-message').classList.add('hidden');
+
+            document.getElementById('chapter-title').innerText = story.title;
+            showLine();
+        }
+
+        function showLine() {
+            if (currentIndex < currentStory.length) {
+                document.getElementById('story-text').innerText = currentStory[currentIndex];
+            } else {
+                // Story Finished
+                document.getElementById('story-text').innerText = "";
+                document.getElementById('controls').classList.add('hidden');
+                document.getElementById('end-message').classList.remove('hidden');
+            }
+        }
+
+        function nextLine() {
+            currentIndex++;
+            showLine();
+        }
+
+        function leaveGame() {
+            // Reset and go home
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+
+</html>
